@@ -88,6 +88,8 @@ td.n .pill { white-space: nowrap; }
 td.n small { display: block; white-space: normal; max-width: 150px; margin-top: 2px; }
 td, th { overflow-wrap: anywhere; }
 th { overflow-wrap: normal; }
+/* Never split a word inside a link or a pill (e.g. "Open" in the Link column). */
+td a, td .pill { overflow-wrap: normal; }
 td.call small { display: block; color: var(--muted); margin-top: 2px; }
 td.call a, #l-rows a, #e-rows a { font-weight: 500; text-decoration: none; }
 td.call a:hover, #l-rows a:hover, #e-rows a:hover { text-decoration: underline; }
