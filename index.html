@@ -1,0 +1,964 @@
+<title>Swedish R&amp;D Calls</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column; a sticky filter bar; calls grouped by deadline month, date block on the left. */
+:root {
+  --bg: #f5f7f8; --surface: #ffffff; --fg: #15232b; --muted: #5b6b74; --line: #dbe2e6;
+  --accent: #0b5f86; --accent-soft: #e3f0f6; --soon: #b4480f; --soon-soft: #fbe9de;
+  --near: #8a6a00; --near-soft: #f6efd6; --ok: #2c6e49; --ok-soft: #e2f1e8;
+  --sans: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f171c; --surface: #16222a; --fg: #e3eaee; --muted: #93a4ad; --line: #26353e;
+  --accent: #6cc0e8; --accent-soft: #15303e; --soon: #f29a64; --soon-soft: #3a2416;
+  --near: #e2c25a; --near-soft: #33301a; --ok: #7fcf9f; --ok-soft: #173025; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0f171c; --surface: #16222a; --fg: #e3eaee; --muted: #93a4ad; --line: #26353e;
+  --accent: #6cc0e8; --accent-soft: #15303e; --soon: #f29a64; --soon-soft: #3a2416;
+  --near: #e2c25a; --near-soft: #33301a; --ok: #7fcf9f; --ok-soft: #173025; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--sans); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 920px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header.top { padding-block: 40px 20px; }
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0 0 12px; }
+h1 { font-size: clamp(28px, 5vw, 40px); line-height: 1.1; margin: 0 0 12px; text-wrap: balance; letter-spacing: -.01em; }
+.lede { color: var(--muted); max-width: 62ch; margin: 0 0 20px; }
+.stats { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+.stats li { color: var(--muted); font-size: 14px; }
+.stats b { color: var(--fg); font-size: 20px; margin-right: 6px; }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); padding-block: 12px; }
+.bar .wrap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bar input[type=search], .bar select { font: inherit; font-size: 14px; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; min-width: 0; }
+.bar input[type=search] { flex: 1 1 220px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { font: inherit; font-size: 13px; padding: 8px 12px; border: 0; background: var(--surface); color: var(--muted); cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed=true] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.chk { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.count { font: 12px var(--mono); color: var(--muted); margin-left: auto; }
+main { padding-block: 8px 48px; }
+.month h2 { font: 600 13px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 32px 0 10px; }
+ol.calls { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.call { display: grid; grid-template-columns: 92px 1fr; gap: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+.when { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; font-variant-numeric: tabular-nums; }
+.day { font-size: 30px; font-weight: 700; line-height: 1; }
+.mon { font: 12px var(--mono); color: var(--muted); }
+.left { margin-top: 8px; font: 500 11px/1.2 var(--mono); padding: 3px 6px; border-radius: 4px; color: var(--muted); background: var(--bg); }
+.left.soon { color: var(--soon); background: var(--soon-soft); }
+.left.near { color: var(--near); background: var(--near-soft); }
+.body { min-width: 0; }
+.funder { margin: 0; font-size: 13px; color: var(--muted); }
+.call h3 { margin: 2px 0 8px; font-size: 17px; line-height: 1.35; }
+.call h3 a, .x-call a { color: var(--fg); text-decoration-color: var(--line); text-underline-offset: 3px; }
+.call h3 a:hover, .x-call a:hover { color: var(--accent); text-decoration-color: currentColor; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.chip { font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.chip.open { color: var(--ok); background: var(--ok-soft); border-color: transparent; }
+.chip.later { color: var(--accent); background: var(--accent-soft); border-color: transparent; }
+.chip.lead.ok { color: var(--fg); }
+dl { margin: 0; display: grid; gap: 4px; }
+dl div { display: grid; grid-template-columns: 110px 1fr; gap: 8px; }
+dt { font-size: 12px; color: var(--muted); padding-top: 2px; }
+dd { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+.flag { display: inline-block; margin-top: 8px; font-size: 12px; color: var(--soon); }
+.empty { color: var(--muted); padding: 24px 0; }
+section.extra h2 { font-size: 20px; margin: 48px 0 6px; }
+section.extra > p { color: var(--muted); margin: 0 0 14px; max-width: 62ch; }
+ul.exp { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+ul.exp li { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; background: var(--surface); min-width: 0; }
+.x-call { margin: 2px 0 6px; font-weight: 600; }
+.x-info { margin: 0; font-size: 13px; color: var(--muted); }
+ul.log { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+ul.log li { display: grid; grid-template-columns: 96px 92px 1fr; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.ld { font: 12px var(--mono); color: var(--muted); padding-top: 2px; }
+.lt { font-size: 12px; font-weight: 600; color: var(--accent); }
+.lt.t-new { color: var(--ok); }
+.lc { min-width: 0; overflow-wrap: anywhere; }
+footer { color: var(--muted); font-size: 13px; padding-block: 32px 48px; border-top: 1px solid var(--line); margin-top: 48px; }
+footer p { max-width: 70ch; margin: 0 0 8px; }
+@media (max-width: 560px) {
+  .call { grid-template-columns: 1fr; gap: 10px; }
+  .when { flex-direction: row; align-items: baseline; gap: 8px; }
+  .left { margin-top: 0; margin-left: auto; }
+  dl div { grid-template-columns: 1fr; gap: 0; }
+  ul.log li { grid-template-columns: 1fr; gap: 2px; }
+  .count { margin-left: 0; width: 100%; }
+}
+</style>
+
+<header class="top"><div class="wrap">
+  <p class="eyebrow">Research &amp; innovation funding · Sweden</p>
+  <h1>Swedish R&amp;D Calls</h1>
+  <p class="lede">Open and upcoming national calls for digital technology, artificial intelligence, data, robotics, automation, cybersecurity, electronics and space data. Every date was checked on the funder's own page. Updated 27 November 2026.</p>
+  <ul class="stats">
+    <li><b>59</b>calls with a future deadline</li>
+    <li><b>29</b>open now</li>
+    <li><b>9</b>closing within 30 days</li>
+  </ul>
+</div></header>
+
+<div class="bar"><div class="wrap">
+  <label for="q" hidden>Search</label>
+  <input id="q" type="search" placeholder="Search calls, funders, topics" autocomplete="off">
+  <label for="g" hidden>Funder</label>
+  <select id="g"><option value="">All funders</option><option value="Energimyndigheten">Energimyndigheten</option><option value="Formas">Formas</option><option value="KK-stiftelsen">KK-stiftelsen</option><option value="Other foundations">Other foundations</option><option value="Rymdstyrelsen">Rymdstyrelsen</option><option value="SSF">SSF</option><option value="Tillväxtverket (regional funds)">Tillväxtverket (regional funds)</option><option value="Vetenskapsrådet">Vetenskapsrådet</option><option value="Vinnova">Vinnova</option><option value="Wallenberg / WASP">Wallenberg / WASP</option></select>
+  <div class="seg" role="group" aria-label="Status">
+    <button type="button" data-s="" aria-pressed="true">All</button>
+    <button type="button" data-s="open" aria-pressed="false">Open now</button>
+    <button type="button" data-s="later" aria-pressed="false">Opens later</button>
+  </div>
+  <label class="chk" for="lead"><input id="lead" type="checkbox"> Company or institute can lead</label>
+  <span class="count" id="count" aria-live="polite"></span>
+</div></div>
+
+<main class="wrap">
+<section class="month"><h2>November 2026</h2><ol class="calls">
+<li class="call" data-d="2026-11-30" data-g="SSF" data-s="open" data-l="1" data-q="ssf (foundation for strategic research) forskningsinstituts-doktorand 2026 (phd student at a research institute) natural sciences, engineering, medicine supervisor at a swedish research institute applies; check call text whether rise qualifies 26 msek total; 8 × 3.25 msek">
+  <div class="when"><span class="day">30</span><span class="mon">Nov 2026</span><span class="left soon" data-left>3 days left</span></div>
+  <div class="body">
+    <p class="funder">SSF (Foundation for Strategic Research)</p>
+    <h3><a href="https://strategiska.se/utlysning/sok-forskningsinstituts-doktorand-2026/" target="_blank" rel="noopener">Forskningsinstituts-doktorand 2026 (PhD student at a research institute)</a></h3>
+    <div class="chips"><span class="chip open">Open</span><span class="chip lead ok">Leads: Institute</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>26 MSEK total; 8 × 3.25 MSEK</dd></div>
+      <div><dt>Who can apply</dt><dd>Supervisor at a Swedish research institute applies; check call text whether RISE qualifies</dd></div>
+      <div><dt>Focus</dt><dd>Natural sciences, engineering, medicine</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2026-11-30" data-g="SSF" data-s="open" data-l="0" data-q="ssf (foundation for strategic research) / jsps postdoc in japan (jsps exchange) any natural science, technology or medicine field, incl. digital/ai swedish citizens or permanent residents with a recent phd; individual applies to jsps stockholm jsps pays; ssf nominates up to 2 candidates">
+  <div class="when"><span class="day">30</span><span class="mon">Nov 2026</span><span class="left soon" data-left>3 days left</span></div>
+  <div class="body">
+    <p class="funder">SSF (Foundation for Strategic Research) / JSPS</p>
+    <h3><a href="https://strategiska.se/utlysning/sok-postdoc-i-japan/" target="_blank" rel="noopener">Postdoc in Japan (JSPS exchange)</a></h3>
+    <div class="chips"><span class="chip open">Open</span><span class="chip lead">Leads: Individual</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>JSPS pays; SSF nominates up to 2 candidates</dd></div>
+      <div><dt>Who can apply</dt><dd>Swedish citizens or permanent residents with a recent PhD; individual applies to JSPS Stockholm</dd></div>
+      <div><dt>Focus</dt><dd>Any natural science, technology or medicine field, incl. digital/AI</dd></div>
+    </dl>
+  </div>
+</li>
+</ol></section>
+<section class="month"><h2>December 2026</h2><ol class="calls">
+<li class="call" data-d="2026-12-01" data-g="SSF" data-s="open" data-l="1" data-q="ssf adjunct professor or adjunct senior lecturer science, technology, medicine people employed in industry, healthcare or government; employer co-finances 15 msek total; up to 1.5 msek each">
+  <div class="when"><span class="day">1</span><span class="mon">Dec 2026</span><span class="left soon" data-left>4 days left</span></div>
+  <div class="body">
+    <p class="funder">SSF</p>
+    <h3><a href="https://strategiska.se/utlysning/sok-ssf-adjungerad-professor-eller-adjungerad-lektor-2/" target="_blank" rel="noopener">Adjunct professor or adjunct senior lecturer</a></h3>
+    <div class="chips"><span class="chip open">Open</span><span class="chip lead ok">Leads: Company / public body</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>15 MSEK total; up to 1.5 MSEK each</dd></div>
+      <div><dt>Who can apply</dt><dd>People employed in industry, healthcare or government; employer co-finances</dd></div>
+      <div><dt>Focus</dt><dd>Science, technology, medicine</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2026-12-01" data-g="Vinnova" data-s="open" data-l="1" data-q="vinnova / eureka eureka innowwide call 5 market feasibility outside europe, any sector small and medium-sized companies with a partner outside europe up to €60k">
+  <div class="when"><span class="day">1</span><span class="mon">Dec 2026</span><span class="left soon" data-left>4 days left</span></div>
+  <div class="body">
+    <p class="funder">Vinnova / Eureka</p>
+    <h3><a href="https://www.vinnova.se/e/eureka-innowwide/eureka-innowwide-call-5/" target="_blank" rel="noopener">Eureka Innowwide call 5</a></h3>
+    <div class="chips"><span class="chip open">Open</span><span class="chip lead ok">Leads: Company</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>Up to €60k</dd></div>
+      <div><dt>Who can apply</dt><dd>Small and medium-sized companies with a partner outside Europe</dd></div>
+      <div><dt>Focus</dt><dd>Market feasibility outside Europe, any sector</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2026-12-02" data-g="Vinnova" data-s="open" data-l="1" data-q="vinnova språng challenge: the baltic marine watchdog autonomous maritime surveillance, sensor fusion, decision support companies, start-ups, universities, institutes in eu/efta/uk up to €520k per team (2 stages)">
+  <div class="when"><span class="day">2</span><span class="mon">Dec 2026</span><span class="left soon" data-left>5 days left</span></div>
+  <div class="body">
+    <p class="funder">Vinnova</p>
+    <h3><a href="https://www.vinnova.se/e/radikal-innovation/the-baltic-marine-watchdog-challenge/" target="_blank" rel="noopener">Språng Challenge: The Baltic Marine Watchdog</a></h3>
+    <div class="chips"><span class="chip open">Open</span><span class="chip lead ok">Leads: Company / institute / university</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>Up to €520k per team (2 stages)</dd></div>
+      <div><dt>Who can apply</dt><dd>Companies, start-ups, universities, institutes in EU/EFTA/UK</dd></div>
+      <div><dt>Focus</dt><dd>Autonomous maritime surveillance, sensor fusion, decision support</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2026-12-08" data-g="Energimyndigheten" data-s="open" data-l="1" data-q="energimyndigheten (energy agency) konceptutveckling av innovationer med affärsfokus (concept development) energy concepts, technology readiness 2–4 small and medium-sized companies; universities as partners about 10 msek total">
+  <div class="when"><span class="day">8</span><span class="mon">Dec 2026</span><span class="left soon" data-left>11 days left</span></div>
+  <div class="body">
+    <p class="funder">Energimyndigheten (Energy Agency)</p>
+    <h3><a href="https://www.energimyndigheten.se/utlysningar/konceptutveckling-av-innovationer-med-affarsfokus/" target="_blank" rel="noopener">Konceptutveckling av innovationer med affärsfokus (concept development)</a></h3>
+    <div class="chips"><span class="chip open">Open</span><span class="chip lead ok">Leads: Company</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>About 10 MSEK total</dd></div>
+      <div><dt>Who can apply</dt><dd>Small and medium-sized companies; universities as partners</dd></div>
+      <div><dt>Focus</dt><dd>Energy concepts, technology readiness 2–4</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2026-12-08" data-g="Energimyndigheten" data-s="open" data-l="1" data-q="energimyndigheten (energy agency) verifiering av innovationer med kund (verify with a customer) energy solutions, technology readiness 4–7; digital solutions fit small and medium-sized companies about 30 msek total; up to 3 msek">
+  <div class="when"><span class="day">8</span><span class="mon">Dec 2026</span><span class="left soon" data-left>11 days left</span></div>
+  <div class="body">
+    <p class="funder">Energimyndigheten (Energy Agency)</p>
+    <h3><a href="https://www.energimyndigheten.se/utlysningar/verifiering-av-innovationer-med-kund/" target="_blank" rel="noopener">Verifiering av innovationer med kund (verify with a customer)</a></h3>
+    <div class="chips"><span class="chip open">Open</span><span class="chip lead ok">Leads: Company</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>About 30 MSEK total; up to 3 MSEK</dd></div>
+      <div><dt>Who can apply</dt><dd>Small and medium-sized companies</dd></div>
+      <div><dt>Focus</dt><dd>Energy solutions, technology readiness 4–7; digital solutions fit</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2026-12-09" data-g="Energimyndigheten" data-s="open" data-l="1" data-q="energimyndigheten (energy agency) sök stöd för kapitalanskaffning (investor readiness) investor matching for energy companies unlisted companies raising &gt;30 msek no grant; accelerator place">
+  <div class="when"><span class="day">9</span><span class="mon">Dec 2026</span><span class="left soon" data-left>12 days left</span></div>
+  <div class="body">
+    <p class="funder">Energimyndigheten (Energy Agency)</p>
+    <h3><a href="https://www.energimyndigheten.se/utlysningar/sok-stod-for-kapitalanskaffning/" target="_blank" rel="noopener">Sök stöd för kapitalanskaffning (investor readiness)</a></h3>
+    <div class="chips"><span class="chip open">Open</span><span class="chip lead ok">Leads: Company</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>No grant; accelerator place</dd></div>
+      <div><dt>Who can apply</dt><dd>Unlisted companies raising &gt;30 MSEK</dd></div>
+      <div><dt>Focus</dt><dd>Investor matching for energy companies</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2026-12-20" data-g="Wallenberg / WASP" data-s="open" data-l="0" data-q="knut och alice wallenbergs stiftelse wallenberg foundations ai acceleration grant applying ai to existing research only researchers who already hold wallenberg funding up to 700 hours of ai expert work (in kind)">
+  <div class="when"><span class="day">20</span><span class="mon">Dec 2026</span><span class="left near" data-left>23 days left</span></div>
+  <div class="body">
+    <p class="funder">Knut och Alice Wallenbergs Stiftelse</p>
+    <h3><a href="https://kaw.wallenberg.org/utlysningar/wallenberg-foundations-ai-acceleration-grant" target="_blank" rel="noopener">Wallenberg Foundations AI Acceleration Grant</a></h3>
+    <div class="chips"><span class="chip open">Open</span><span class="chip lead">Leads: University</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>Up to 700 hours of AI expert work (in kind)</dd></div>
+      <div><dt>Who can apply</dt><dd>Only researchers who already hold Wallenberg funding</dd></div>
+      <div><dt>Focus</dt><dd>Applying AI to existing research</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2026-12-31" data-g="Wallenberg / WASP" data-s="open" data-l="0" data-q="wasp / ntu singapore wallenberg-ntu presidential postdoctoral fellowship ai, machine learning, autonomy, software early-career researchers worldwide; 5 places salary plus up to sgd 100k research grant">
+  <div class="when"><span class="day">31</span><span class="mon">Dec 2026</span><span class="left " data-left>34 days left</span></div>
+  <div class="body">
+    <p class="funder">WASP / NTU Singapore</p>
+    <h3><a href="https://wasp-sweden.org/calls/wallenberg-ntu-presidential-postdoctoral-fellowship-4/" target="_blank" rel="noopener">Wallenberg-NTU Presidential Postdoctoral Fellowship</a></h3>
+    <div class="chips"><span class="chip open">Open</span><span class="chip lead">Leads: Individual</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>Salary plus up to SGD 100k research grant</dd></div>
+      <div><dt>Who can apply</dt><dd>Early-career researchers worldwide; 5 places</dd></div>
+      <div><dt>Focus</dt><dd>AI, machine learning, autonomy, software</dd></div>
+    </dl>
+  </div>
+</li>
+</ol></section>
+<section class="month"><h2>January 2027</h2><ol class="calls">
+<li class="call" data-d="2027-01-12" data-g="Vinnova" data-s="open" data-l="1" data-q="vinnova innovativa startups 2026 market validation of knowledge-intensive ideas swedish limited companies ≤10 years old, ≤10 employees up to 500k sek, up to 100%">
+  <div class="when"><span class="day">12</span><span class="mon">Jan 2027</span><span class="left " data-left>46 days left</span></div>
+  <div class="body">
+    <p class="funder">Vinnova</p>
+    <h3><a href="https://www.vinnova.se/e/innovativa-startups/innovativa-startups-2026/" target="_blank" rel="noopener">Innovativa Startups 2026</a></h3>
+    <div class="chips"><span class="chip open">Open</span><span class="chip lead ok">Leads: Company</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>Up to 500k SEK, up to 100%</dd></div>
+      <div><dt>Who can apply</dt><dd>Swedish limited companies ≤10 years old, ≤10 employees</dd></div>
+      <div><dt>Focus</dt><dd>Market validation of knowledge-intensive ideas</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2027-01-19" data-g="Vinnova" data-s="open" data-l="1" data-q="vinnova, avancerad digitalisering 5g och automatisering för operativ industrinytta industrial automation on 5g standalone swedish limited company plus an industrial partner 40 msek total; 3–15 msek, max 50%">
+  <div class="when"><span class="day">19</span><span class="mon">Jan 2027</span><span class="left " data-left>53 days left</span></div>
+  <div class="body">
+    <p class="funder">Vinnova, Avancerad digitalisering</p>
+    <h3><a href="https://www.vinnova.se/e/avancerad-digitalisering-industriell-2024-04161/5g-och-automatisering-for-operativ-industrinytta/" target="_blank" rel="noopener">5G och automatisering för operativ industrinytta</a></h3>
+    <div class="chips"><span class="chip open">Open</span><span class="chip lead ok">Leads: Company / institute</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>40 MSEK total; 3–15 MSEK, max 50%</dd></div>
+      <div><dt>Who can apply</dt><dd>Swedish limited company plus an industrial partner</dd></div>
+      <div><dt>Focus</dt><dd>Industrial automation on 5G Standalone</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2027-01-19" data-g="Vinnova" data-s="open" data-l="1" data-q="vinnova, avancerad digitalisering cybersäkerhet, ai och resiliens (cybersecurity, ai and resilience) ai for cybersecurity; trustworthy industrial ai ≥2 parties incl. a swedish company; universities and institutes can join 30 msek total; 1–10 msek, max 50%">
+  <div class="when"><span class="day">19</span><span class="mon">Jan 2027</span><span class="left " data-left>53 days left</span></div>
+  <div class="body">
+    <p class="funder">Vinnova, Avancerad digitalisering</p>
+    <h3><a href="https://www.vinnova.se/e/avancerad-digitalisering-industriell-2024-04161/cybersakerhet-ai-och-resiliens/" target="_blank" rel="noopener">Cybersäkerhet, AI och resiliens (cybersecurity, AI and resilience)</a></h3>
+    <div class="chips"><span class="chip open">Open</span><span class="chip lead ok">Leads: Company / institute</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>30 MSEK total; 1–10 MSEK, max 50%</dd></div>
+      <div><dt>Who can apply</dt><dd>≥2 parties incl. a Swedish company; universities and institutes can join</dd></div>
+      <div><dt>Focus</dt><dd>AI for cybersecurity; trustworthy industrial AI</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2027-01-19" data-g="Vinnova" data-s="open" data-l="1" data-q="vinnova, avancerad digitalisering effektiv produktutveckling av cyberfysiska system ai across development of hardware/software systems ≥2 industrial companies; academia and institutes can join 40 msek total; up to 8 msek, max 50%">
+  <div class="when"><span class="day">19</span><span class="mon">Jan 2027</span><span class="left " data-left>53 days left</span></div>
+  <div class="body">
+    <p class="funder">Vinnova, Avancerad digitalisering</p>
+    <h3><a href="https://www.vinnova.se/e/avancerad-digitalisering-industriell-2024-04161/effektiv-produktutveckling-av-2026-01892/" target="_blank" rel="noopener">Effektiv produktutveckling av cyberfysiska system</a></h3>
+    <div class="chips"><span class="chip open">Open</span><span class="chip lead ok">Leads: Company / institute</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>40 MSEK total; up to 8 MSEK, max 50%</dd></div>
+      <div><dt>Who can apply</dt><dd>≥2 industrial companies; academia and institutes can join</dd></div>
+      <div><dt>Focus</dt><dd>AI across development of hardware/software systems</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2027-01-19" data-g="Vinnova" data-s="open" data-l="1" data-q="vinnova, avancerad digitalisering industriell flexibel energistyrning med avancerad digitalisering digital tools for industrial energy flexibility ≥2 partners, one from swedish industry 20 msek total; 2–8 msek, max 50%">
+  <div class="when"><span class="day">19</span><span class="mon">Jan 2027</span><span class="left " data-left>53 days left</span></div>
+  <div class="body">
+    <p class="funder">Vinnova, Avancerad digitalisering</p>
+    <h3><a href="https://www.vinnova.se/e/avancerad-digitalisering-industriell-2024-04161/industriell-flexibel-energistyrning-med-2026-02019/" target="_blank" rel="noopener">Industriell flexibel energistyrning med avancerad digitalisering</a></h3>
+    <div class="chips"><span class="chip open">Open</span><span class="chip lead ok">Leads: Company / institute</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>20 MSEK total; 2–8 MSEK, max 50%</dd></div>
+      <div><dt>Who can apply</dt><dd>≥2 partners, one from Swedish industry</dd></div>
+      <div><dt>Focus</dt><dd>Digital tools for industrial energy flexibility</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2027-01-19" data-g="Vetenskapsrådet" data-s="later" data-l="0" data-q="vetenskapsrådet (research council) grant for frontiers of science collaboration with japan japanese–swedish frontiers of science symposium, tokyo 2028; early-career researchers, all fields swedish higher education institutions organise swedish participation; rise cannot lead not stated">
+  <div class="when"><span class="day">19</span><span class="mon">Jan 2027</span><span class="left " data-left>53 days left</span></div>
+  <div class="body">
+    <p class="funder">Vetenskapsrådet (Research Council)</p>
+    <h3><a href="https://www.vr.se/english/applying-for-funding/calls/2026-10-21-grant-for-frontiers-of-science-collaboration-with-japan.html" target="_blank" rel="noopener">Grant for Frontiers of Science collaboration with Japan</a></h3>
+    <div class="chips"><span class="chip later">Opens 2 Dec 2026</span><span class="chip lead">Leads: University</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>Not stated</dd></div>
+      <div><dt>Who can apply</dt><dd>Swedish higher education institutions organise Swedish participation; RISE cannot lead</dd></div>
+      <div><dt>Focus</dt><dd>Japanese–Swedish Frontiers of Science symposium, Tokyo 2028; early-career researchers, all fields</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2027-01-26" data-g="Vinnova" data-s="open" data-l="1" data-q="vinnova / eureka smart eureka smart call 10 (advanced manufacturing) advanced manufacturing, automation ≥2 eureka countries, swedish company; smart label first up to 5 msek per swedish consortium, max 50%">
+  <div class="when"><span class="day">26</span><span class="mon">Jan 2027</span><span class="left " data-left>60 days left</span></div>
+  <div class="body">
+    <p class="funder">Vinnova / Eureka SMART</p>
+    <h3><a href="https://www.vinnova.se/e/eureka-kluster-inom-hallbar-industri/eureka-smart-internationella-2026-01106/" target="_blank" rel="noopener">Eureka SMART call 10 (advanced manufacturing)</a></h3>
+    <div class="chips"><span class="chip open">Open</span><span class="chip lead ok">Leads: Company</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>Up to 5 MSEK per Swedish consortium, max 50%</dd></div>
+      <div><dt>Who can apply</dt><dd>≥2 Eureka countries, Swedish company; SMART label first</dd></div>
+      <div><dt>Focus</dt><dd>Advanced manufacturing, automation</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2027-01-27" data-g="KK-stiftelsen" data-s="open" data-l="0" data-q="kk-stiftelsen synergiprojekt research shared with industry, ≥3 sub-projects target universities; companies co-finance equally up to 15 msek, 3–6 years">
+  <div class="when"><span class="day">27</span><span class="mon">Jan 2027</span><span class="left " data-left>61 days left</span></div>
+  <div class="body">
+    <p class="funder">KK-stiftelsen</p>
+    <h3><a href="https://www.kks.se/program/synergi/" target="_blank" rel="noopener">Synergiprojekt</a></h3>
+    <div class="chips"><span class="chip open">Open</span><span class="chip lead">Leads: University</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>Up to 15 MSEK, 3–6 years</dd></div>
+      <div><dt>Who can apply</dt><dd>Target universities; companies co-finance equally</dd></div>
+      <div><dt>Focus</dt><dd>Research shared with industry, ≥3 sub-projects</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2027-01-28" data-g="KK-stiftelsen" data-s="open" data-l="0" data-q="kk-stiftelsen kompetensförstärkning (guest researcher, adjunct) international or industry expertise target universities that award phds guest up to 1.4 msek; adjunct up to 0.8 msek/yr">
+  <div class="when"><span class="day">28</span><span class="mon">Jan 2027</span><span class="left " data-left>62 days left</span></div>
+  <div class="body">
+    <p class="funder">KK-stiftelsen</p>
+    <h3><a href="https://www.kks.se/program/kompetensforstarkning/" target="_blank" rel="noopener">Kompetensförstärkning (guest researcher, adjunct)</a></h3>
+    <div class="chips"><span class="chip open">Open</span><span class="chip lead">Leads: University</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>Guest up to 1.4 MSEK; adjunct up to 0.8 MSEK/yr</dd></div>
+      <div><dt>Who can apply</dt><dd>Target universities that award PhDs</dd></div>
+      <div><dt>Focus</dt><dd>International or industry expertise</dd></div>
+    </dl>
+  </div>
+</li>
+</ol></section>
+<section class="month"><h2>February 2027</h2><ol class="calls">
+<li class="call" data-d="2027-02-02" data-g="KK-stiftelsen" data-s="open" data-l="0" data-q="kk-stiftelsen forskningsprofiler (research profiles) long-term profile with industry up to 3 target universities; industry matches up to 40 msek over 8 years">
+  <div class="when"><span class="day">2</span><span class="mon">Feb 2027</span><span class="left " data-left>67 days left</span></div>
+  <div class="body">
+    <p class="funder">KK-stiftelsen</p>
+    <h3><a href="https://www.kks.se/program/forskningsprofiler/" target="_blank" rel="noopener">Forskningsprofiler (research profiles)</a></h3>
+    <div class="chips"><span class="chip open">Open — expression of interest was due 1 Oct 2026</span><span class="chip lead">Leads: University</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>Up to 40 MSEK over 8 years</dd></div>
+      <div><dt>Who can apply</dt><dd>Up to 3 target universities; industry matches</dd></div>
+      <div><dt>Focus</dt><dd>Long-term profile with industry</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2027-02-04" data-g="Other foundations" data-s="later" data-l="0" data-q="crafoordska stiftelsen vetenskaplig forskning broad science (year inferred from weekdays) research in southern sweden 79.9 msek awarded in 2026">
+  <div class="when"><span class="day">4</span><span class="mon">Feb 2027</span><span class="left " data-left>69 days left</span></div>
+  <div class="body">
+    <p class="funder">Crafoordska stiftelsen</p>
+    <h3><a href="https://www.crafoord.se/ansok/sa-har-gar-det-till/vetenskaplig-forskning/" target="_blank" rel="noopener">Vetenskaplig forskning</a></h3>
+    <div class="chips"><span class="chip later">Opens 15 Dec 2026</span><span class="chip lead">Leads: University</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>79.9 MSEK awarded in 2026</dd></div>
+      <div><dt>Who can apply</dt><dd>Research in southern Sweden</dd></div>
+      <div><dt>Focus</dt><dd>Broad science (year inferred from weekdays)</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2027-02-09" data-g="Vinnova" data-s="open" data-l="1" data-q="vinnova framtidens innovativa lösningar inom avancerad life science life science; digital tools only as a means ≥3 parties incl. a company and a university up to 3 msek, max 50%">
+  <div class="when"><span class="day">9</span><span class="mon">Feb 2027</span><span class="left " data-left>74 days left</span></div>
+  <div class="body">
+    <p class="funder">Vinnova</p>
+    <h3><a href="https://www.vinnova.se/e/utlysning-for-initiering-av-2026-01816/framtidens-innovativa-losningar-inom-2026-01895/" target="_blank" rel="noopener">Framtidens innovativa lösningar inom avancerad life science</a></h3>
+    <div class="chips"><span class="chip open">Open</span><span class="chip lead ok">Leads: Company / university</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>Up to 3 MSEK, max 50%</dd></div>
+      <div><dt>Who can apply</dt><dd>≥3 parties incl. a company and a university</dd></div>
+      <div><dt>Focus</dt><dd>Life science; digital tools only as a means</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2027-02-09" data-g="KK-stiftelsen" data-s="open" data-l="0" data-q="kk-stiftelsen företagsforskarskolor (industrial graduate schools) industrial graduate school, ≥6 phd students target universities; companies match up to 33 msek; 2.2 msek per phd">
+  <div class="when"><span class="day">9</span><span class="mon">Feb 2027</span><span class="left " data-left>74 days left</span></div>
+  <div class="body">
+    <p class="funder">KK-stiftelsen</p>
+    <h3><a href="https://www.kks.se/program/foretagsforskarskolor/" target="_blank" rel="noopener">Företagsforskarskolor (industrial graduate schools)</a></h3>
+    <div class="chips"><span class="chip open">Open</span><span class="chip lead">Leads: University</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>Up to 33 MSEK; 2.2 MSEK per PhD</dd></div>
+      <div><dt>Who can apply</dt><dd>Target universities; companies match</dd></div>
+      <div><dt>Focus</dt><dd>Industrial graduate school, ≥6 PhD students</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2027-02-10" data-g="Rymdstyrelsen" data-s="open" data-l="1" data-q="rymdstyrelsen (space agency) rymdtillämpningsprogrammet 2026-1 (space applications) earth observation, positioning, satellite communication data companies not stated">
+  <div class="when"><span class="day">10</span><span class="mon">Feb 2027</span><span class="left " data-left>75 days left</span></div>
+  <div class="body">
+    <p class="funder">Rymdstyrelsen (Space Agency)</p>
+    <h3><a href="https://www.rymdstyrelsen.se/teknikutveckling/nationellt/utlysningar/aktiva-utlysningar/rymdtillampningsprogrammet-2026-1/" target="_blank" rel="noopener">Rymdtillämpningsprogrammet 2026-1 (space applications)</a></h3>
+    <div class="chips"><span class="chip open">Open</span><span class="chip lead ok">Leads: Company</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>Not stated</dd></div>
+      <div><dt>Who can apply</dt><dd>Companies</dd></div>
+      <div><dt>Focus</dt><dd>Earth observation, positioning, satellite communication data</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2027-02-11" data-g="Formas" data-s="open" data-l="0" data-q="formas action! from research to impact 2026 implementing research: environment, agriculture, spatial planning 2–4 partners incl. a research organisation 200 msek total; up to 4 msek">
+  <div class="when"><span class="day">11</span><span class="mon">Feb 2027</span><span class="left " data-left>76 days left</span></div>
+  <div class="body">
+    <p class="funder">Formas</p>
+    <h3><a href="https://formas.se/en/start-page/apply-for-funding/all-calls/calls/2026-07-08-action-from-research-to-impact-2026.html" target="_blank" rel="noopener">Action! From research to impact 2026</a></h3>
+    <div class="chips"><span class="chip open">Open</span><span class="chip lead">Leads: Research organisation</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>200 MSEK total; up to 4 MSEK</dd></div>
+      <div><dt>Who can apply</dt><dd>2–4 partners incl. a research organisation</dd></div>
+      <div><dt>Focus</dt><dd>Implementing research: environment, agriculture, spatial planning</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2027-02-11" data-g="KK-stiftelsen" data-s="open" data-l="0" data-q="kk-stiftelsen utbildning för yrkesverksamma advanced courses for industry target universities not checked">
+  <div class="when"><span class="day">11</span><span class="mon">Feb 2027</span><span class="left " data-left>76 days left</span></div>
+  <div class="body">
+    <p class="funder">KK-stiftelsen</p>
+    <h3><a href="https://www.kks.se/program/utbildning-for-yrkesverksamma/" target="_blank" rel="noopener">Utbildning för yrkesverksamma</a></h3>
+    <div class="chips"><span class="chip open">Open</span><span class="chip lead">Leads: University</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>Not checked</dd></div>
+      <div><dt>Who can apply</dt><dd>Target universities</dd></div>
+      <div><dt>Focus</dt><dd>Advanced courses for industry</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2027-02-12" data-g="Wallenberg / WASP" data-s="later" data-l="0" data-q="knut och alice wallenbergs stiftelse proof of concept in ai, quantum or ict research results to innovation current or former wallenberg grant holders not stated">
+  <div class="when"><span class="day">12</span><span class="mon">Feb 2027</span><span class="left " data-left>77 days left</span></div>
+  <div class="body">
+    <p class="funder">Knut och Alice Wallenbergs Stiftelse</p>
+    <h3><a href="https://kaw.wallenberg.org/utlysningar/proof-concept-anslag-inom-ai-kvantteknik-eller-ikt" target="_blank" rel="noopener">Proof of Concept in AI, quantum or ICT</a></h3>
+    <div class="chips"><span class="chip later">Opens 15 Jan 2027</span><span class="chip lead">Leads: University</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>Not stated</dd></div>
+      <div><dt>Who can apply</dt><dd>Current or former Wallenberg grant holders</dd></div>
+      <div><dt>Focus</dt><dd>Research results to innovation</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2027-02-16" data-g="Vetenskapsrådet" data-s="later" data-l="0" data-q="vetenskapsrådet (research council) international postdoc, natural and engineering sciences (spring call) postdoc abroad, any natural or engineering field incl. ai and computer science researchers with a recent phd from a swedish university not stated yet">
+  <div class="when"><span class="day">16</span><span class="mon">Feb 2027</span><span class="left " data-left>81 days left</span></div>
+  <div class="body">
+    <p class="funder">Vetenskapsrådet (Research Council)</p>
+    <h3><a href="https://www.vr.se/english/applying-for-funding/calls/2026-11-11-international-postdoc-within-natural-and-engineering-sciences-spring-call.html" target="_blank" rel="noopener">International postdoc, natural and engineering sciences (spring call)</a></h3>
+    <div class="chips"><span class="chip later">Opens 13 Jan 2027</span><span class="chip lead">Leads: Individual</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>Not stated yet</dd></div>
+      <div><dt>Who can apply</dt><dd>Researchers with a recent PhD from a Swedish university</dd></div>
+      <div><dt>Focus</dt><dd>Postdoc abroad, any natural or engineering field incl. AI and computer science</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2027-02-16" data-g="Vetenskapsrådet" data-s="later" data-l="0" data-q="vetenskapsrådet (research council) research infrastructure of national interest infrastructure from 2029 only pre-listed infrastructures (e.g. infravis, myfab) not stated">
+  <div class="when"><span class="day">16</span><span class="mon">Feb 2027</span><span class="left " data-left>81 days left</span></div>
+  <div class="body">
+    <p class="funder">Vetenskapsrådet (Research Council)</p>
+    <h3><a href="https://www.vr.se/english/just-now/news/news-archive/2026-09-24-these-may-apply-for-grants-for-research-infrastructure-2027.html" target="_blank" rel="noopener">Research infrastructure of national interest</a></h3>
+    <div class="chips"><span class="chip later">Opens 2 Dec 2026</span><span class="chip lead">Leads: University</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>Not stated</dd></div>
+      <div><dt>Who can apply</dt><dd>Only pre-listed infrastructures (e.g. InfraVIS, Myfab)</dd></div>
+      <div><dt>Focus</dt><dd>Infrastructure from 2029</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2027-02-16" data-g="Vetenskapsrådet" data-s="later" data-l="0" data-q="vetenskapsrådet (research council) strategic recruitment of associate senior lecturers junior researcher career posts, any field higher education institutions apply; rise cannot lead not stated yet">
+  <div class="when"><span class="day">16</span><span class="mon">Feb 2027</span><span class="left " data-left>81 days left</span></div>
+  <div class="body">
+    <p class="funder">Vetenskapsrådet (Research Council)</p>
+    <h3><a href="https://www.vr.se/english/applying-for-funding/calls/2026-11-11-strategic-recruitment-of-associate-senior-lecturers.html" target="_blank" rel="noopener">Strategic Recruitment of Associate Senior Lecturers</a></h3>
+    <div class="chips"><span class="chip later">Opens 13 Jan 2027</span><span class="chip lead">Leads: University</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>Not stated yet</dd></div>
+      <div><dt>Who can apply</dt><dd>Higher education institutions apply; RISE cannot lead</dd></div>
+      <div><dt>Focus</dt><dd>Junior researcher career posts, any field</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2027-02-16" data-g="Vetenskapsrådet" data-s="later" data-l="0" data-q="vetenskapsrådet (research council) tage erlander visiting professorship natural and engineering sciences host university (organisation applies); rise cannot lead up to 2 msek for the professorship">
+  <div class="when"><span class="day">16</span><span class="mon">Feb 2027</span><span class="left " data-left>81 days left</span></div>
+  <div class="body">
+    <p class="funder">Vetenskapsrådet (Research Council)</p>
+    <h3><a href="https://www.vr.se/english/applying-for-funding/calls-and-decisions/calls-as-rss-feed.html" target="_blank" rel="noopener">Tage Erlander visiting professorship</a></h3>
+    <div class="chips"><span class="chip later">Opens 13 Jan 2027</span><span class="chip lead">Leads: University</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>Up to 2 MSEK for the professorship</dd></div>
+      <div><dt>Who can apply</dt><dd>Host university (organisation applies); RISE cannot lead</dd></div>
+      <div><dt>Focus</dt><dd>Natural and engineering sciences</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2027-02-23" data-g="Tillväxtverket (regional funds)" data-s="later" data-l="0" data-q="tillväxtverket — regional fund övre norrland application round 2027.1 may include research and innovation, digitalisation usual regional fund applicants not stated">
+  <div class="when"><span class="day">23</span><span class="mon">Feb 2027</span><span class="left " data-left>88 days left</span></div>
+  <div class="body">
+    <p class="funder">Tillväxtverket — Regional fund Övre Norrland</p>
+    <h3><a href="https://tillvaxtverket.se/" target="_blank" rel="noopener">Application round 2027.1</a></h3>
+    <div class="chips"><span class="chip later">Opens 26 Jan 2027; topics not fixed</span><span class="chip lead">Leads: Public / university</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>Not stated</dd></div>
+      <div><dt>Who can apply</dt><dd>Usual regional fund applicants</dd></div>
+      <div><dt>Focus</dt><dd>May include research and innovation, digitalisation</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2027-02-23" data-g="Tillväxtverket (regional funds)" data-s="later" data-l="0" data-q="tillväxtverket — regional fund mellersta norrland förbättra industriell kapacitet för försvarsförmågan dual-use industrial capacity for small companies public bodies, universities, business-support organisations about 10 + 20 msek; up to 50%">
+  <div class="when"><span class="day">23</span><span class="mon">Feb 2027</span><span class="left " data-left>88 days left</span></div>
+  <div class="body">
+    <p class="funder">Tillväxtverket — Regional fund Mellersta Norrland</p>
+    <h3><a href="https://tillvaxtverket.se/" target="_blank" rel="noopener">Förbättra industriell kapacitet för försvarsförmågan</a></h3>
+    <div class="chips"><span class="chip later">Opens 26 Jan 2027</span><span class="chip lead">Leads: Public / university</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>About 10 + 20 MSEK; up to 50%</dd></div>
+      <div><dt>Who can apply</dt><dd>Public bodies, universities, business-support organisations</dd></div>
+      <div><dt>Focus</dt><dd>Dual-use industrial capacity for small companies</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2027-02-23" data-g="Tillväxtverket (regional funds)" data-s="later" data-l="1" data-q="tillväxtverket — regional fund övre norrland digital utveckling för hållbarhet och resiliens i norra sverige digital solutions for companies, smarter public services, digital capacity in norrbotten and västerbotten public bodies, universities, research institutes, business-support organisations, civil society 30 msek total; up to 40% of project budget">
+  <div class="when"><span class="day">23</span><span class="mon">Feb 2027</span><span class="left " data-left>88 days left</span></div>
+  <div class="body">
+    <p class="funder">Tillväxtverket — Regional fund Övre Norrland</p>
+    <h3><a href="https://tillvaxtverket.se/tillvaxtverket/sokfinansiering/utlysningar/utlysningar/digitalutvecklingforhallbarhetochresiliensinorrasverige.13047.html" target="_blank" rel="noopener">Digital utveckling för hållbarhet och resiliens i norra Sverige</a></h3>
+    <div class="chips"><span class="chip later">Opens 26 Jan 2027</span><span class="chip lead ok">Leads: Institute / university / public</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>30 MSEK total; up to 40% of project budget</dd></div>
+      <div><dt>Who can apply</dt><dd>Public bodies, universities, research institutes, business-support organisations, civil society</dd></div>
+      <div><dt>Focus</dt><dd>Digital solutions for companies, smarter public services, digital capacity in Norrbotten and Västerbotten</dd></div>
+    </dl>
+  </div>
+</li>
+</ol></section>
+<section class="month"><h2>March 2027</h2><ol class="calls">
+<li class="call" data-d="2027-03-02" data-g="SSF" data-s="open" data-l="1" data-q="ssf support for writing an eu application (2027) preparing a horizon europe application swedish researchers not stated">
+  <div class="when"><span class="day">2</span><span class="mon">Mar 2027</span><span class="left " data-left>95 days left</span></div>
+  <div class="body">
+    <p class="funder">SSF</p>
+    <h3><a href="https://strategiska.se/utlysning/sok-stod-for-att-skriva-en-eu-ansokan-for-2027/" target="_blank" rel="noopener">Support for writing an EU application (2027)</a></h3>
+    <div class="chips"><span class="chip open">Open</span><span class="chip lead ok">Leads: University / institute</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>Not stated</dd></div>
+      <div><dt>Who can apply</dt><dd>Swedish researchers</dd></div>
+      <div><dt>Focus</dt><dd>Preparing a Horizon Europe application</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2027-03-02" data-g="Tillväxtverket (regional funds)" data-s="later" data-l="1" data-q="tillväxtverket — regional fund västsverige ökad forsknings- och innovationskraft i västsverige research and innovation capacity in smart specialisation areas (halland, västra götaland) innovation environments, test and demo centres, universities, research institutes, business-support bodies, regions about 13.5 msek total; up to 3 msek per project, max 40%">
+  <div class="when"><span class="day">2</span><span class="mon">Mar 2027</span><span class="left " data-left>95 days left</span></div>
+  <div class="body">
+    <p class="funder">Tillväxtverket — Regional fund Västsverige</p>
+    <h3><a href="https://tillvaxtverket.se/tillvaxtverket/sokfinansiering/utlysningar/utlysningar/okadforskningsochinnovationskraftivastsverigeforframtidensomstallningochkonkurrenskraft.13071.html" target="_blank" rel="noopener">Ökad forsknings- och innovationskraft i Västsverige</a></h3>
+    <div class="chips"><span class="chip later">Opens 2 Feb 2027</span><span class="chip lead ok">Leads: Institute / university / public</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>About 13.5 MSEK total; up to 3 MSEK per project, max 40%</dd></div>
+      <div><dt>Who can apply</dt><dd>Innovation environments, test and demo centres, universities, research institutes, business-support bodies, regions</dd></div>
+      <div><dt>Focus</dt><dd>Research and innovation capacity in smart specialisation areas (Halland, Västra Götaland)</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2027-03-02" data-g="Tillväxtverket (regional funds)" data-s="later" data-l="1" data-q="tillväxtverket — regional fund västsverige stärka industriell kapacitet i västsverige med fokus på dual use dual-use industrial capacity in small and medium-sized companies; contact the programme office first innovation environments, test and demo centres, universities, research institutes, business-support bodies, regions not checked; regional fund normally max 40%">
+  <div class="when"><span class="day">2</span><span class="mon">Mar 2027</span><span class="left " data-left>95 days left</span></div>
+  <div class="body">
+    <p class="funder">Tillväxtverket — Regional fund Västsverige</p>
+    <h3><a href="https://tillvaxtverket.se/tillvaxtverket/sokfinansiering/utlysningar/utlysningar/starkaindustriellkapacitetivastsverigemedsarskiltfokuspadualuse.13070.html" target="_blank" rel="noopener">Stärka industriell kapacitet i Västsverige med fokus på dual use</a></h3>
+    <div class="chips"><span class="chip later">Opens 2 Feb 2027</span><span class="chip lead ok">Leads: Institute / university / public</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>Not checked; regional fund normally max 40%</dd></div>
+      <div><dt>Who can apply</dt><dd>Innovation environments, test and demo centres, universities, research institutes, business-support bodies, regions</dd></div>
+      <div><dt>Focus</dt><dd>Dual-use industrial capacity in small and medium-sized companies; contact the programme office first</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2027-03-09" data-g="Tillväxtverket (regional funds)" data-s="later" data-l="0" data-q="tillväxtverket — regional fund skåne-blekinge främja forskning och innovation / innovationsstöd inom regionala styrkeområden test beds, living labs, tech and smart industry innovation-support bodies, universities; companies as partners about 13.5 msek shared; max 40%">
+  <div class="when"><span class="day">9</span><span class="mon">Mar 2027</span><span class="left " data-left>102 days left</span></div>
+  <div class="body">
+    <p class="funder">Tillväxtverket — Regional fund Skåne-Blekinge</p>
+    <h3><a href="https://tillvaxtverket.se/" target="_blank" rel="noopener">Främja forskning och innovation / Innovationsstöd inom regionala styrkeområden</a></h3>
+    <div class="chips"><span class="chip later">Opens 26 Jan 2027</span><span class="chip lead">Leads: Public / university</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>About 13.5 MSEK shared; max 40%</dd></div>
+      <div><dt>Who can apply</dt><dd>Innovation-support bodies, universities; companies as partners</dd></div>
+      <div><dt>Focus</dt><dd>Test beds, living labs, tech and smart industry</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2027-03-09" data-g="SSF" data-s="open" data-l="1" data-q="ssf research centre for fibre-optic marine measurement fibre-optic sensing not stated 70 msek total">
+  <div class="when"><span class="day">9</span><span class="mon">Mar 2027</span><span class="left " data-left>102 days left</span></div>
+  <div class="body">
+    <p class="funder">SSF</p>
+    <h3><a href="https://strategiska.se/utlysning/sok-70-miljoner-till-forskningscentrum-for-fiberoptisk-marin-matteknik/" target="_blank" rel="noopener">Research centre for fibre-optic marine measurement</a></h3>
+    <div class="chips"><span class="chip open">Open</span><span class="chip lead ok">Leads: University / institute</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>70 MSEK total</dd></div>
+      <div><dt>Who can apply</dt><dd>Not stated</dd></div>
+      <div><dt>Focus</dt><dd>Fibre-optic sensing</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2027-03-09" data-g="Vetenskapsrådet" data-s="later" data-l="0" data-q="vetenskapsrådet (research council) transformative grant within groundbreaking research bold, high-risk research in all fields, for researchers with earlier breakthroughs researchers at a vr-approved administering organisation (mostly universities); check whether rise qualifies not stated yet">
+  <div class="when"><span class="day">9</span><span class="mon">Mar 2027</span><span class="left " data-left>102 days left</span></div>
+  <div class="body">
+    <p class="funder">Vetenskapsrådet (Research Council)</p>
+    <h3><a href="https://www.vr.se/english/applying-for-funding/calls/2026-11-11-transformative-grant-within-groundbreaking-research.html" target="_blank" rel="noopener">Transformative grant within groundbreaking research</a></h3>
+    <div class="chips"><span class="chip later">Opens 3 Feb 2027</span><span class="chip lead">Leads: University</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>Not stated yet</dd></div>
+      <div><dt>Who can apply</dt><dd>Researchers at a VR-approved administering organisation (mostly universities); check whether RISE qualifies</dd></div>
+      <div><dt>Focus</dt><dd>Bold, high-risk research in all fields, for researchers with earlier breakthroughs</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2027-03-09" data-g="Tillväxtverket (regional funds)" data-s="later" data-l="0" data-q="tillväxtverket — regional fund småland och öarna öka digitaliseringen i företag och offentlig sektor digital maturity of companies and organisations (jönköping, kalmar, kronoberg, gotland) organisations serving small and medium-sized companies, universities, public sector up to 40%; budget announced later">
+  <div class="when"><span class="day">9</span><span class="mon">Mar 2027</span><span class="left " data-left>102 days left</span></div>
+  <div class="body">
+    <p class="funder">Tillväxtverket — Regional fund Småland och Öarna</p>
+    <h3><a href="https://tillvaxtverket.se/tillvaxtverket/sokfinansiering/utlysningar/utlysningar/okadigitaliseringeniforetagochoffentligsektorismalandochoarna.12703.html" target="_blank" rel="noopener">Öka digitaliseringen i företag och offentlig sektor</a></h3>
+    <div class="chips"><span class="chip later">Opens 26 Jan 2027</span><span class="chip lead">Leads: Public / university</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>Up to 40%; budget announced later</dd></div>
+      <div><dt>Who can apply</dt><dd>Organisations serving small and medium-sized companies, universities, public sector</dd></div>
+      <div><dt>Focus</dt><dd>Digital maturity of companies and organisations (Jönköping, Kalmar, Kronoberg, Gotland)</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2027-03-09" data-g="Tillväxtverket (regional funds)" data-s="later" data-l="0" data-q="tillväxtverket — regional fund småland och öarna öka forsknings- och innovationskapaciteten research and innovation capacity for smarter, more innovative companies organisations serving small and medium-sized companies, universities, public sector up to 40%; budget announced later">
+  <div class="when"><span class="day">9</span><span class="mon">Mar 2027</span><span class="left " data-left>102 days left</span></div>
+  <div class="body">
+    <p class="funder">Tillväxtverket — Regional fund Småland och Öarna</p>
+    <h3><a href="https://tillvaxtverket.se/tillvaxtverket/sokfinansiering/utlysningar/utlysningar/okaforskningsochinnovationskapaciteten.12701.html" target="_blank" rel="noopener">Öka forsknings- och innovationskapaciteten</a></h3>
+    <div class="chips"><span class="chip later">Opens 26 Jan 2027</span><span class="chip lead">Leads: Public / university</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>Up to 40%; budget announced later</dd></div>
+      <div><dt>Who can apply</dt><dd>Organisations serving small and medium-sized companies, universities, public sector</dd></div>
+      <div><dt>Focus</dt><dd>Research and innovation capacity for smarter, more innovative companies</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2027-03-09" data-g="Tillväxtverket (regional funds)" data-s="later" data-l="0" data-q="tillväxtverket — national regional fund (urban) bidra till ökad digitalisering för framtidens städer digitalisation for smarter, sustainable cities (whole sweden) regions, municipalities and designated urban-development actors; rise cannot lead about 12 msek total; max 40%">
+  <div class="when"><span class="day">9</span><span class="mon">Mar 2027</span><span class="left " data-left>102 days left</span></div>
+  <div class="body">
+    <p class="funder">Tillväxtverket — National regional fund (urban)</p>
+    <h3><a href="https://tillvaxtverket.se/tillvaxtverket/sokfinansiering/utlysningar/utlysningar/bidratillokaddigitaliseringforframtidensstader.13168.html" target="_blank" rel="noopener">Bidra till ökad digitalisering för framtidens städer</a></h3>
+    <div class="chips"><span class="chip later">Opens 2 Feb 2027</span><span class="chip lead">Leads: Public</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>About 12 MSEK total; max 40%</dd></div>
+      <div><dt>Who can apply</dt><dd>Regions, municipalities and designated urban-development actors; RISE cannot lead</dd></div>
+      <div><dt>Focus</dt><dd>Digitalisation for smarter, sustainable cities (whole Sweden)</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2027-03-11" data-g="Rymdstyrelsen" data-s="later" data-l="1" data-q="rymdstyrelsen (space agency) dual-use space technology, call 2026-2 space technology with civil and military use companies (likely) not stated">
+  <div class="when"><span class="day">11</span><span class="mon">Mar 2027</span><span class="left " data-left>104 days left</span></div>
+  <div class="body">
+    <p class="funder">Rymdstyrelsen (Space Agency)</p>
+    <h3><a href="https://www.rymdstyrelsen.se/teknikutveckling/nationellt/planerade-utlysningar/" target="_blank" rel="noopener">Dual-use space technology, call 2026-2</a></h3>
+    <div class="chips"><span class="chip later">Opens 9 Dec 2026</span><span class="chip lead ok">Leads: Company</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>Not stated</dd></div>
+      <div><dt>Who can apply</dt><dd>Companies (likely)</dd></div>
+      <div><dt>Focus</dt><dd>Space technology with civil and military use</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2027-03-31" data-g="Vinnova" data-s="open" data-l="0" data-q="vinnova / chips joint undertaking quantum research projects (quantum-1-ria, quantum-2-ria) quantum within electronic components and systems swedish partners in eu consortia, ≥1 company vinnova: up to €750k per large company, university or institute; €450k per small company">
+  <div class="when"><span class="day">31</span><span class="mon">Mar 2027</span><span class="left " data-left>124 days left</span></div>
+  <div class="body">
+    <p class="funder">Vinnova / Chips Joint Undertaking</p>
+    <h3><a href="https://www.vinnova.se/e/chips-ju/chips-ju-calls-2026-europeiska-2026-00518/" target="_blank" rel="noopener">Quantum research projects (QUANTUM-1-RIA, QUANTUM-2-RIA)</a></h3>
+    <div class="chips"><span class="chip open">Open on Vinnova since 27 Mar 2026; quantum topics open 1 Dec 2026 (Chips JU)</span><span class="chip lead">Leads: Consortium</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>Vinnova: up to €750k per large company, university or institute; €450k per small company</dd></div>
+      <div><dt>Who can apply</dt><dd>Swedish partners in EU consortia, ≥1 company</dd></div>
+      <div><dt>Focus</dt><dd>Quantum within electronic components and systems</dd></div>
+    </dl>
+  </div>
+</li>
+</ol></section>
+<section class="month"><h2>April 2027</h2><ol class="calls">
+<li class="call" data-d="2027-04-02" data-g="Other foundations" data-s="open" data-l="0" data-q="stint strategic grants for internationalisation any field swedish universities not stated">
+  <div class="when"><span class="day">2</span><span class="mon">Apr 2027</span><span class="left " data-left>126 days left</span></div>
+  <div class="body">
+    <p class="funder">STINT</p>
+    <h3><a href="https://www.stint.se/funding/strategic-grants-for-internationalisation/" target="_blank" rel="noopener">Strategic Grants for Internationalisation</a></h3>
+    <div class="chips"><span class="chip open">Open</span><span class="chip lead">Leads: University</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>Not stated</dd></div>
+      <div><dt>Who can apply</dt><dd>Swedish universities</dd></div>
+      <div><dt>Focus</dt><dd>Any field</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2027-04-06" data-g="Vetenskapsrådet" data-s="later" data-l="0" data-q="vetenskapsrådet (research council) research project grant, natural and engineering sciences researcher-led projects incl. ai, computer science, electronics researchers at a vr-approved administering organisation (mostly universities); check whether rise qualifies not stated yet">
+  <div class="when"><span class="day">6</span><span class="mon">Apr 2027</span><span class="left " data-left>130 days left</span></div>
+  <div class="body">
+    <p class="funder">Vetenskapsrådet (Research Council)</p>
+    <h3><a href="https://www.vr.se/english/applying-for-funding/calls/2026-11-11-research-project-grant-within-natural-and-engineering-sciences.html" target="_blank" rel="noopener">Research project grant, natural and engineering sciences</a></h3>
+    <div class="chips"><span class="chip later">Opens 3 Mar 2027</span><span class="chip lead">Leads: University</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>Not stated yet</dd></div>
+      <div><dt>Who can apply</dt><dd>Researchers at a VR-approved administering organisation (mostly universities); check whether RISE qualifies</dd></div>
+      <div><dt>Focus</dt><dd>Researcher-led projects incl. AI, computer science, electronics</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2027-04-06" data-g="Vetenskapsrådet" data-s="later" data-l="0" data-q="vetenskapsrådet (research council) starting grant, natural and engineering sciences researcher-led projects incl. ai, computer science, electronics researchers at a vr-approved administering organisation (mostly universities); check whether rise qualifies; early-career researchers not stated yet">
+  <div class="when"><span class="day">6</span><span class="mon">Apr 2027</span><span class="left " data-left>130 days left</span></div>
+  <div class="body">
+    <p class="funder">Vetenskapsrådet (Research Council)</p>
+    <h3><a href="https://www.vr.se/english/applying-for-funding/calls/2026-11-11-starting-grant-within-natural-and-engineering-sciences.html" target="_blank" rel="noopener">Starting grant, natural and engineering sciences</a></h3>
+    <div class="chips"><span class="chip later">Opens 3 Mar 2027</span><span class="chip lead">Leads: University</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>Not stated yet</dd></div>
+      <div><dt>Who can apply</dt><dd>Researchers at a VR-approved administering organisation (mostly universities); check whether RISE qualifies; early-career researchers</dd></div>
+      <div><dt>Focus</dt><dd>Researcher-led projects incl. AI, computer science, electronics</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2027-04-20" data-g="Vetenskapsrådet" data-s="later" data-l="0" data-q="vetenskapsrådet (research council) exploratory grant within groundbreaking research 2027 testing a high-risk idea, all fields researchers at a vr-approved administering organisation (mostly universities); check whether rise qualifies not stated yet">
+  <div class="when"><span class="day">20</span><span class="mon">Apr 2027</span><span class="left " data-left>144 days left</span></div>
+  <div class="body">
+    <p class="funder">Vetenskapsrådet (Research Council)</p>
+    <h3><a href="https://www.vr.se/english/applying-for-funding/calls/2026-11-11-exploratory-grant-within-groundbreaking-research-2027.html" target="_blank" rel="noopener">Exploratory grant within groundbreaking research 2027</a></h3>
+    <div class="chips"><span class="chip later">Opens 17 Mar 2027</span><span class="chip lead">Leads: University</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>Not stated yet</dd></div>
+      <div><dt>Who can apply</dt><dd>Researchers at a VR-approved administering organisation (mostly universities); check whether RISE qualifies</dd></div>
+      <div><dt>Focus</dt><dd>Testing a high-risk idea, all fields</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2027-04-20" data-g="Vetenskapsrådet" data-s="later" data-l="0" data-q="vetenskapsrådet (research council) project grant for research into cyber and information security cyber and information security, natural and engineering sciences researchers at a vr-approved administering organisation (mostly universities); check whether rise qualifies not stated yet">
+  <div class="when"><span class="day">20</span><span class="mon">Apr 2027</span><span class="left " data-left>144 days left</span></div>
+  <div class="body">
+    <p class="funder">Vetenskapsrådet (Research Council)</p>
+    <h3><a href="https://www.vr.se/english/applying-for-funding/calls/2026-11-11-project-grant-for-research-into-cyber-and-information-security.html" target="_blank" rel="noopener">Project grant for research into cyber and information security</a></h3>
+    <div class="chips"><span class="chip later">Opens 17 Mar 2027</span><span class="chip lead">Leads: University</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>Not stated yet</dd></div>
+      <div><dt>Who can apply</dt><dd>Researchers at a VR-approved administering organisation (mostly universities); check whether RISE qualifies</dd></div>
+      <div><dt>Focus</dt><dd>Cyber and information security, natural and engineering sciences</dd></div>
+    </dl>
+  </div>
+</li>
+</ol></section>
+<section class="month"><h2>May 2027</h2><ol class="calls">
+<li class="call" data-d="2027-05-11" data-g="Vetenskapsrådet" data-s="later" data-l="0" data-q="vetenskapsrådet (research council) grant for distinguished institutes long-term excellent research environments, any field established top research environments anchored in higher education; organisation applies; rise cannot lead not stated yet">
+  <div class="when"><span class="day">11</span><span class="mon">May 2027</span><span class="left " data-left>165 days left</span></div>
+  <div class="body">
+    <p class="funder">Vetenskapsrådet (Research Council)</p>
+    <h3><a href="https://www.vr.se/english/applying-for-funding/calls/2026-11-11-grant-for-distinguished-institutes.html" target="_blank" rel="noopener">Grant for Distinguished institutes</a></h3>
+    <div class="chips"><span class="chip later">Opens 17 Mar 2027</span><span class="chip lead">Leads: University</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>Not stated yet</dd></div>
+      <div><dt>Who can apply</dt><dd>Established top research environments anchored in higher education; organisation applies; RISE cannot lead</dd></div>
+      <div><dt>Focus</dt><dd>Long-term excellent research environments, any field</dd></div>
+    </dl>
+  </div>
+</li>
+</ol></section>
+<section class="month"><h2>July 2027</h2><ol class="calls">
+<li class="call" data-d="2027-07-29" data-g="Vinnova" data-s="open" data-l="1" data-q="vinnova / chips joint undertaking test och validering av ny halvledarteknik (pilot lines) pilot-line access and support services small swedish semiconductor companies with pilot-line access up to 3.5 msek">
+  <div class="when"><span class="day">29</span><span class="mon">Jul 2027</span><span class="left " data-left>244 days left</span></div>
+  <div class="body">
+    <p class="funder">Vinnova / Chips Joint Undertaking</p>
+    <h3><a href="https://www.vinnova.se/e/chips-ju/chips-ju-test-och-validering-av-ny-2025-04692/" target="_blank" rel="noopener">Test och validering av ny halvledarteknik (pilot lines)</a></h3>
+    <div class="chips"><span class="chip open">Open</span><span class="chip lead ok">Leads: Company</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>Up to 3.5 MSEK</dd></div>
+      <div><dt>Who can apply</dt><dd>Small Swedish semiconductor companies with pilot-line access</dd></div>
+      <div><dt>Focus</dt><dd>Pilot-line access and support services</dd></div>
+    </dl>
+  </div>
+</li>
+</ol></section>
+<section class="month"><h2>August 2027</h2><ol class="calls">
+<li class="call" data-d="2027-08-19" data-g="Rymdstyrelsen" data-s="later" data-l="1" data-q="rymdstyrelsen (space agency) dual-use space technology, call 2027-1 space technology with civil and military use companies (likely) not stated">
+  <div class="when"><span class="day">19</span><span class="mon">Aug 2027</span><span class="left " data-left>265 days left</span></div>
+  <div class="body">
+    <p class="funder">Rymdstyrelsen (Space Agency)</p>
+    <h3><a href="https://www.rymdstyrelsen.se/teknikutveckling/nationellt/planerade-utlysningar/" target="_blank" rel="noopener">Dual-use space technology, call 2027-1</a></h3>
+    <div class="chips"><span class="chip later">Opens 19 May 2027</span><span class="chip lead ok">Leads: Company</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>Not stated</dd></div>
+      <div><dt>Who can apply</dt><dd>Companies (likely)</dd></div>
+      <div><dt>Focus</dt><dd>Space technology with civil and military use</dd></div>
+    </dl>
+  </div>
+</li>
+</ol></section>
+<section class="month"><h2>September 2027</h2><ol class="calls">
+<li class="call" data-d="2027-09-14" data-g="Vetenskapsrådet" data-s="later" data-l="0" data-q="vetenskapsrådet (research council) international postdoc, natural and engineering sciences (autumn call) postdoc abroad, any natural or engineering field incl. ai and computer science researchers with a recent phd from a swedish university not stated yet">
+  <div class="when"><span class="day">14</span><span class="mon">Sep 2027</span><span class="left " data-left>291 days left</span></div>
+  <div class="body">
+    <p class="funder">Vetenskapsrådet (Research Council)</p>
+    <h3><a href="https://www.vr.se/english/applying-for-funding/calls/2026-11-11-international-postdoc-within-natural-and-engineering-sciences-autumn-call.html" target="_blank" rel="noopener">International postdoc, natural and engineering sciences (autumn call)</a></h3>
+    <div class="chips"><span class="chip later">Opens 18 Aug 2027</span><span class="chip lead">Leads: Individual</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>Not stated yet</dd></div>
+      <div><dt>Who can apply</dt><dd>Researchers with a recent PhD from a Swedish university</dd></div>
+      <div><dt>Focus</dt><dd>Postdoc abroad, any natural or engineering field incl. AI and computer science</dd></div>
+    </dl>
+  </div>
+</li>
+<li class="call" data-d="2027-09-14" data-g="Vetenskapsrådet" data-s="later" data-l="0" data-q="vetenskapsrådet (research council) strategic recruitment of associate senior lecturers 2 junior researcher career posts, any field higher education institutions apply; rise cannot lead not stated yet">
+  <div class="when"><span class="day">14</span><span class="mon">Sep 2027</span><span class="left " data-left>291 days left</span></div>
+  <div class="body">
+    <p class="funder">Vetenskapsrådet (Research Council)</p>
+    <h3><a href="https://www.vr.se/english/applying-for-funding/calls/2026-11-11-strategic-recruitment-of-associate-senior-lecturers-2.html" target="_blank" rel="noopener">Strategic Recruitment of Associate Senior Lecturers 2</a></h3>
+    <div class="chips"><span class="chip later">Opens 18 Aug 2027</span><span class="chip lead">Leads: University</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>Not stated yet</dd></div>
+      <div><dt>Who can apply</dt><dd>Higher education institutions apply; RISE cannot lead</dd></div>
+      <div><dt>Focus</dt><dd>Junior researcher career posts, any field</dd></div>
+    </dl>
+  </div>
+</li>
+</ol></section>
+<section class="month"><h2>October 2027</h2><ol class="calls">
+<li class="call" data-d="2027-10-26" data-g="Vetenskapsrådet" data-s="later" data-l="0" data-q="vetenskapsrådet (research council) grant for recruiting international visiting researchers to sweden 2027 recruit a prominent researcher from outside europe, any field higher education institutions and other research organisations (organisation applies) not stated yet">
+  <div class="when"><span class="day">26</span><span class="mon">Oct 2027</span><span class="left " data-left>333 days left</span></div>
+  <div class="body">
+    <p class="funder">Vetenskapsrådet (Research Council)</p>
+    <h3><a href="https://www.vr.se/english/applying-for-funding/calls/2026-11-11-grant-for-recruiting-international-visiting-researchers-to-sweden-2027.html" target="_blank" rel="noopener">Grant for recruiting international visiting researchers to Sweden 2027</a></h3>
+    <div class="chips"><span class="chip later">Opens 3 Feb 2027</span><span class="chip lead">Leads: University / research organisation</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>Not stated yet</dd></div>
+      <div><dt>Who can apply</dt><dd>Higher education institutions and other research organisations (organisation applies)</dd></div>
+      <div><dt>Focus</dt><dd>Recruit a prominent researcher from outside Europe, any field</dd></div>
+    </dl>
+  </div>
+</li>
+</ol></section>
+<section class="month"><h2>January 2028</h2><ol class="calls">
+<li class="call" data-d="2028-01-13" data-g="Rymdstyrelsen" data-s="later" data-l="1" data-q="rymdstyrelsen (space agency) rymdtillämpningsprogrammet 2027-1 (space applications) earth observation, positioning, satellite communication data companies not stated">
+  <div class="when"><span class="day">13</span><span class="mon">Jan 2028</span><span class="left " data-left>412 days left</span></div>
+  <div class="body">
+    <p class="funder">Rymdstyrelsen (Space Agency)</p>
+    <h3><a href="https://www.rymdstyrelsen.se/teknikutveckling/nationellt/planerade-utlysningar/" target="_blank" rel="noopener">Rymdtillämpningsprogrammet 2027-1 (space applications)</a></h3>
+    <div class="chips"><span class="chip later">Opens 20 Oct 2027</span><span class="chip lead ok">Leads: Company</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>Not stated</dd></div>
+      <div><dt>Who can apply</dt><dd>Companies</dd></div>
+      <div><dt>Focus</dt><dd>Earth observation, positioning, satellite communication data</dd></div>
+    </dl>
+  </div>
+</li>
+</ol></section>
+<section class="month"><h2>February 2028</h2><ol class="calls">
+<li class="call" data-d="2028-02-04" data-g="Wallenberg / WASP" data-s="later" data-l="0" data-q="knut och alice wallenbergs stiftelse forskningsprojekt av hög vetenskaplig potential 2028 (project grants) basic research in medicine, technology, natural science swedish university researchers; rise cannot lead normally 15–40 msek over 3–5 years">
+  <div class="when"><span class="day">4</span><span class="mon">Feb 2028</span><span class="left " data-left>434 days left</span></div>
+  <div class="body">
+    <p class="funder">Knut och Alice Wallenbergs Stiftelse</p>
+    <h3><a href="https://kaw.wallenberg.org/anslagsguide/utlysningar" target="_blank" rel="noopener">Forskningsprojekt av hög vetenskaplig potential 2028 (project grants)</a></h3>
+    <div class="chips"><span class="chip later">Opens 10 Jan 2028</span><span class="chip lead">Leads: University</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>Normally 15–40 MSEK over 3–5 years</dd></div>
+      <div><dt>Who can apply</dt><dd>Swedish university researchers; RISE cannot lead</dd></div>
+      <div><dt>Focus</dt><dd>Basic research in medicine, technology, natural science</dd></div>
+    </dl>
+  </div>
+</li>
+</ol></section>
+<section class="month"><h2>September 2028</h2><ol class="calls">
+<li class="call" data-d="2028-09-15" data-g="Wallenberg / WASP" data-s="later" data-l="0" data-q="knut och alice wallenbergs stiftelse wallenberg academy fellows 2028 (nomination) long-term fellowship for young researchers; open to ai, data and engineering universities nominate young researchers (phd after 1 jan 2019); all fields incl. technology. rise cannot lead not checked">
+  <div class="when"><span class="day">15</span><span class="mon">Sep 2028</span><span class="left " data-left>658 days left</span></div>
+  <div class="body">
+    <p class="funder">Knut och Alice Wallenbergs Stiftelse</p>
+    <h3><a href="https://kaw.wallenberg.org/utlysningar/2028-nominering-till-wallenberg-academy-fellows" target="_blank" rel="noopener">Wallenberg Academy Fellows 2028 (nomination)</a></h3>
+    <div class="chips"><span class="chip later">Opens 14 Aug 2028; universities nominate by 15 Sep 2028, 13:00</span><span class="chip lead">Leads: University</span></div>
+    <dl>
+      <div><dt>Budget</dt><dd>Not checked</dd></div>
+      <div><dt>Who can apply</dt><dd>Universities nominate young researchers (PhD after 1 Jan 2019); all fields incl. technology. RISE cannot lead</dd></div>
+      <div><dt>Focus</dt><dd>Long-term fellowship for young researchers; open to AI, data and engineering</dd></div>
+    </dl>
+  </div>
+</li>
+</ol></section>
+<p class="empty" id="empty" hidden>No calls match these filters.</p>
+
+<section class="extra">
+  <h2>Expected, no dates yet</h2>
+  <p>Calls that are planned or usually recur. Their deadlines are not published yet.</p>
+  <ul class="exp"><li><p class="funder">Vinnova</p><p class="x-call"><a href="https://www.vinnova.se/sok-finansiering/hitta-finansiering/" target="_blank" rel="noopener">Avancerad digitalisering, spring 2027 round</a></p><p class="x-info">Two rounds a year; no date published</p></li><li><p class="funder">Vinnova</p><p class="x-call"><a href="https://www.vinnova.se/sok-finansiering/hitta-finansiering/" target="_blank" rel="noopener">FFI vehicle research, spring 2027 round</a></p><p class="x-info">Autumn round closed 15 Sep 2026</p></li><li><p class="funder">Vinnova</p><p class="x-call"><a href="https://www.vinnova.se/e/eurostars/eurostars-varen-2027-call-12/" target="_blank" rel="noopener">Eurostars spring 2027 (Swedish page)</a></p><p class="x-info">Planned to open December 2026</p></li><li><p class="funder">Vinnova</p><p class="x-call">IPCEI co-funding for AI and semiconductors</p><p class="x-info">20 MSEK for 2027; no call yet</p></li><li><p class="funder">Vinnova</p><p class="x-call">International collaboration call</p><p class="x-info">Planned spring 2027; about 15 × 1 MSEK</p></li><li><p class="funder">Vinnova</p><p class="x-call"><a href="https://www.vinnova.se/e/utlysning-2026-00016/mobilisera-innovationssamarbete-med-ukraina-/" target="_blank" rel="noopener">Mobilisera innovationssamarbete med Ukraina</a></p><p class="x-info">Planned to open Dec 2026; no deadline yet. One project: up to 2.5 MSEK a year, 7 MSEK over 3 years, up to 100%. Swedish coordinator (company, university, institute or innovation body); RISE can lead. Digital technology areas.</p></li><li><p class="funder">SSF</p><p class="x-call"><a href="https://strategiska.se/utlysningar/utlysningar-under-beredning/" target="_blank" rel="noopener">Industrial PhD; industry postdoc; strategic mobility</a></p><p class="x-info">SSF page lists the 2026 rounds as under review (applications in); next round not announced</p></li><li><p class="funder">Trafikverket</p><p class="x-call"><a href="https://bransch.trafikverket.se/for-dig-i-branschen/forskning-och-innovation/riktade-utlysningar/" target="_blank" rel="noopener">Transportekonomiprogrammet</a></p><p class="x-info">Usually December–March</p></li><li><p class="funder">Trafikverket</p><p class="x-call"><a href="https://bransch.trafikverket.se/for-dig-i-branschen/forskning-och-innovation/riktade-utlysningar/" target="_blank" rel="noopener">Railway programme, Triple F, other programmes</a></p><p class="x-info">Expected 2027; no dates</p></li><li><p class="funder">Energimyndigheten</p><p class="x-call"><a href="https://www.energimyndigheten.se/stod-och-utlysningar/sok-hantera-och-redovisa-stod/kommande-utlysningar/" target="_blank" rel="noopener">Hållbara transportsystem</a></p><p class="x-info">Planned to open December 2026</p></li><li><p class="funder">Energimyndigheten</p><p class="x-call"><a href="https://www.energimyndigheten.se/stod-och-utlysningar/sok-hantera-och-redovisa-stod/kommande-utlysningar/" target="_blank" rel="noopener">Industriklivet</a></p><p class="x-info">Planned to open December 2026</p></li><li><p class="funder">Energimyndigheten</p><p class="x-call"><a href="https://www.energimyndigheten.se/utlysningar/" target="_blank" rel="noopener">Konceptutveckling, next round</a></p><p class="x-info">Around April 2027</p></li><li><p class="funder">Promobilia</p><p class="x-call"><a href="https://www.promobilia.se/" target="_blank" rel="noopener">Project grants (assistive technology)</a></p><p class="x-info">Usually 1 Feb – 1 Mar</p></li><li><p class="funder">Sten K. Johnsons stiftelse</p><p class="x-call">Project grants (Skåne)</p><p class="x-info">Usually Jan–Feb (check)</p></li><li><p class="funder">Vinnova</p><p class="x-call"><a href="https://www.vinnova.se/e/utlysning-2024-01497/innovationsprojekt-i-omstallningslabb-2026-04251/" target="_blank" rel="noopener">Innovationsprojekt i omställningslabb för framtidens livsmiljöer (Impact Innovation ShiftSweden)</a></p><p class="x-info">Planned to open Dec 2026; no deadline yet. 125 MSEK total; 2–6 MSEK per project. Public sector, companies, civil society, research organisations; ≥2 actors. Themes include digital tools, mobility, planning.</p></li><li><p class="funder">Vinnova (Impact Innovation SustainGov)</p><p class="x-call"><a href="https://www.vinnova.se/e/impact-innovation-sustaingov-utlysningar/impact-innovation-sustaingov-2026-04229/" target="_blank" rel="noopener">Förberedelseprojekt för en reformerad offentlig sektor 2027 (1) — preparation projects for a reformed public sector</a></p><p class="x-info">Planned to open Jan 2027; no deadline yet. Up to 500k SEK, up to 100%, about 7 months. Coordinator must be a municipality, region or state agency; RISE can be a partner but cannot lead. Broad call; digital ways of working can fit.</p></li></ul>
+</section>
+
+<section class="extra">
+  <h2>Recent changes</h2>
+  <p>What the daily check found on the funders' pages.</p>
+  <ul class="log"><li><span class="ld">2026-11-27</span><span class="lt t-new">New</span><span class="lc"><b>Vetenskapsrådet (Research Council)</b> — Grant for Frontiers of Science collaboration with Japan. Closes 19 Jan 2027; opens 2 Dec 2026 (VR call page). Universities only.</span></li><li><span class="ld">2026-11-26</span><span class="lt t-new">New</span><span class="lc"><b>Vinnova</b> — Expected: SustainGov förberedelseprojekt för en reformerad offentlig sektor 2027 (1). Added to &#x27;Expected&#x27;: planned Jan 2027, no deadline yet; up to 500k SEK; public-sector coordinator (Vinnova page).</span></li><li><span class="ld">2026-11-25</span><span class="lt t-new">New</span><span class="lc"><b>Vinnova</b> — Expected: Innovationsprojekt i omställningslabb för framtidens livsmiljöer. Added to &#x27;Expected&#x27;: planned Dec 2026, no deadline yet; 125 MSEK total (Vinnova page).</span></li><li><span class="ld">2026-11-24</span><span class="lt t-new">New</span><span class="lc"><b>Tillväxtverket — Regional fund Övre Norrland</b> — Digital utveckling för hållbarhet och resiliens i norra Sverige. Closes 23 Feb 2027; opens 26 jan 2027 (Tillväxtverket call page).</span></li><li><span class="ld">2026-11-24</span><span class="lt t-new">New</span><span class="lc"><b>Tillväxtverket — Regional fund Västsverige</b> — Ökad forsknings- och innovationskraft i Västsverige. Closes 02 Mar 2027; opens 2 feb 2027 (Tillväxtverket call page).</span></li><li><span class="ld">2026-11-24</span><span class="lt t-new">New</span><span class="lc"><b>Tillväxtverket — Regional fund Västsverige</b> — Stärka industriell kapacitet i Västsverige med fokus på dual use. Closes 02 Mar 2027; opens 2 feb 2027 (Tillväxtverket call page).</span></li><li><span class="ld">2026-11-24</span><span class="lt t-new">New</span><span class="lc"><b>Tillväxtverket — Regional fund Småland och Öarna</b> — Öka digitaliseringen i företag och offentlig sektor. Closes 09 Mar 2027; opens 26 jan 2027 (Tillväxtverket call page).</span></li><li><span class="ld">2026-11-24</span><span class="lt t-new">New</span><span class="lc"><b>Tillväxtverket — Regional fund Småland och Öarna</b> — Öka forsknings- och innovationskapaciteten. Closes 09 Mar 2027; opens 26 jan 2027 (Tillväxtverket call page).</span></li><li><span class="ld">2026-11-24</span><span class="lt t-new">New</span><span class="lc"><b>Tillväxtverket — National regional fund (urban)</b> — Bidra till ökad digitalisering för framtidens städer. Closes 09 Mar 2027; opens 2 feb 2027 (Tillväxtverket call page).</span></li><li><span class="ld">2026-11-24</span><span class="lt t-new">New</span><span class="lc"><b>Vinnova</b> — Expected: Mobilisera innovationssamarbete med Ukraina. Added to &#x27;Expected&#x27;: planned Dec 2026, no deadline yet (Vinnova page).</span></li><li><span class="ld">2026-11-24</span><span class="lt t-changed">Changed</span><span class="lc"><b>Various</b> — Expected sheet links. Fixed links that had shifted by three rows; removed empty rows.</span></li><li><span class="ld">2026-11-23</span><span class="lt t-new">New</span><span class="lc"><b>Knut och Alice Wallenbergs Stiftelse</b> — Wallenberg Academy Fellows 2028 (nomination). Universities nominate by 15 Sep 2028; opens 14 Aug 2028 (KAW call page).</span></li><li><span class="ld">2026-11-22</span><span class="lt t-new">New</span><span class="lc"><b>Vetenskapsrådet (Research Council)</b> — International postdoc, natural and engineering sciences (spring call). Closes 16 Feb 2027; opens 13 jan 2027 (VR call page).</span></li><li><span class="ld">2026-11-22</span><span class="lt t-new">New</span><span class="lc"><b>Vetenskapsrådet (Research Council)</b> — Strategic Recruitment of Associate Senior Lecturers. Closes 16 Feb 2027; opens 13 jan 2027 (VR call page).</span></li><li><span class="ld">2026-11-22</span><span class="lt t-now">Now dated</span><span class="lc"><b>Vetenskapsrådet (Research Council)</b> — Transformative grant within groundbreaking research. Moved from &#x27;Expected&#x27;: Closes 09 Mar 2027; opens 3 feb 2027 (VR call page).</span></li></ul>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <p>Sources: Vinnova, Energimyndigheten (Swedish Energy Agency), Formas, Vetenskapsrådet (Swedish Research Council), SSF (Swedish Foundation for Strategic Research), KK-stiftelsen (Knowledge Foundation), Knut and Alice Wallenberg Foundation and WASP, Rymdstyrelsen (Swedish National Space Agency), Tillväxtverket regional funds, Trafikverket, STINT and Crafoord.</p>
+  <p>Always confirm the deadline, budget and eligibility in the official call text before applying. "Leads" shows who can be the main applicant.</p>
+</div></footer>
+
+<script>
+(function () {
+  var today = new Date(); today.setHours(0,0,0,0);
+  var items = Array.prototype.slice.call(document.querySelectorAll('.call'));
+  items.forEach(function (li) {
+    var p = li.dataset.d.split('-'); var d = new Date(+p[0], +p[1]-1, +p[2]);
+    var n = Math.round((d - today) / 86400000); li.dataset.n = n;
+    var el = li.querySelector('[data-left]');
+    el.textContent = n === 0 ? 'Closes today' : n === 1 ? '1 day left' : n + ' days left';
+    el.className = 'left' + (n <= 14 ? ' soon' : n <= 30 ? ' near' : '');
+  });
+  var q = document.getElementById('q'), g = document.getElementById('g'), lead = document.getElementById('lead');
+  var segs = Array.prototype.slice.call(document.querySelectorAll('.seg button')), s = '';
+  function apply() {
+    var t = q.value.trim().toLowerCase(), shown = 0;
+    items.forEach(function (li) {
+      var ok = +li.dataset.n >= 0 && (!t || li.dataset.q.indexOf(t) > -1) && (!g.value || li.dataset.g === g.value)
+        && (!s || li.dataset.s === s) && (!lead.checked || li.dataset.l === '1');
+      li.hidden = !ok; if (ok) shown++;
+    });
+    document.querySelectorAll('.month').forEach(function (m) { m.hidden = !m.querySelector('.call:not([hidden])'); });
+    document.getElementById('count').textContent = shown + ' of ' + items.length + ' calls';
+    document.getElementById('empty').hidden = shown > 0;
+  }
+  segs.forEach(function (b) { b.addEventListener('click', function () {
+    s = b.dataset.s; segs.forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); apply(); }); });
+  q.addEventListener('input', apply); g.addEventListener('change', apply); lead.addEventListener('change', apply);
+  apply();
+})();
+</script>
