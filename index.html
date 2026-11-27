@@ -73,19 +73,25 @@ input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible
 @keyframes sp { to { transform: rotate(360deg); } }
 .tbl { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
 table { border-collapse: collapse; width: 100%; font-size: .9rem; }
-th { text-align: left; font-weight: 600; font-size: .74rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { text-align: left; font-weight: 600; font-size: .74rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; padding: 10px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
 th.sort { cursor: pointer; user-select: none; }
 th.sort::after { content: " ↕"; opacity: .4; }
 th.sort[aria-sort="ascending"]::after { content: " ↑"; opacity: 1; }
 th.sort[aria-sort="descending"]::after { content: " ↓"; opacity: 1; }
-td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td { padding: 10px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
 tbody tr:last-child td { border-bottom: 0; }
 td.n { font-variant-numeric: tabular-nums; white-space: nowrap; }
-td.call { min-width: 240px; }
+td.call { min-width: 220px; }
+/* Long pills (e.g. "Opens 15 Dec 2026 (check)") wrap instead of widening the table past its frame. */
+td .pill { white-space: normal; max-width: 150px; }
+td.n .pill { white-space: nowrap; }
+td.n small { display: block; white-space: normal; max-width: 150px; margin-top: 2px; }
+td, th { overflow-wrap: anywhere; }
+th { overflow-wrap: normal; }
 td.call small { display: block; color: var(--muted); margin-top: 2px; }
 td.call a, #l-rows a, #e-rows a { font-weight: 500; text-decoration: none; }
 td.call a:hover, #l-rows a:hover, #e-rows a:hover { text-decoration: underline; }
-td.grant { min-width: 170px; color: var(--muted); }
+td.grant { min-width: 150px; color: var(--muted); }
 .pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: .75rem; white-space: nowrap; border: 1px solid var(--line); color: var(--muted); }
 .pill.open, .pill.inst, .pill.new, .pill.yes { color: var(--ok); border-color: currentColor; }
 .pill.soon, .pill.changed, .pill.fit { color: var(--warn); border-color: currentColor; font-weight: 600; }
@@ -269,6 +275,12 @@ footer { font-size: .8rem; color: var(--muted); }
       <div class="tile ok"><span class="lbl">On the EU portal, may fit</span><span class="num" id="u-portal">—</span><span class="sub" id="u-portal-sub">Open and upcoming</span></div>
     </div>
 
+    <section>
+      <h2>Deadlines by month</h2>
+      <p class="note">Point at a bar to see the calls. Click a bar to filter the table to that month. Orange marks the current month.</p>
+      <div class="chart" id="u-chart"></div>
+    </section>
+
     <section id="u-calls">
       <div class="sec-head"><div><h2>Selected EU calls</h2><p class="note">Checked by hand and kept in the EU Excel list. Includes calls outside the EU portal (EIT, Eureka, Interreg, space).</p></div><span class="count" id="u-count"></span></div>
       <div class="filters" role="search" aria-label="Filter EU calls">
@@ -406,16 +418,17 @@ footer { font-size: .8rem; color: var(--muted); }
   else lede.textContent = 'No calls with a future deadline in the list.';
   $('#stamp').textContent = `List last updated ${D.updated}. Days left are counted from today.`;
 
-  // ---- Chart (click a bar to filter the calls table) ----
-  const chart = $('#chart');
-  const months = [...new Set(live.map((c) => c.deadline.slice(0, 7)))].sort();
+  // ---- Deadlines-by-month chart (click a bar to filter a table). Used by both tabs. ----
   const thisMonth = todayIso.slice(0, 7);
-  let selMonth = '';
-  const drawChart = () => {
+  function monthChart({ chart, rows, label, from, to, within, render, target }) {
+    const months = [...new Set(rows.map((c) => c.deadline.slice(0, 7)))].sort();
+    let selMonth = '';
+    const drawChart = () => {
+    if (!chart.offsetParent) return; // hidden tab: draw when it is shown
     chart.replaceChildren();
     if (!months.length) { chart.append(el('p', 'note', 'No upcoming deadlines.')); return; }
     const W = Math.max(300, chart.clientWidth - 24), H = 220, mt = 24, mb = 30, ml = 4, mr = 4;
-    const counts = months.map((m) => live.filter((c) => c.deadline.startsWith(m)).length);
+    const counts = months.map((m) => rows.filter((c) => c.deadline.startsWith(m)).length);
     const max = Math.max(...counts);
     const step = (W - ml - mr) / months.length, bw = Math.max(6, step * 0.7);
     const NS = 'http://www.w3.org/2000/svg';
@@ -428,12 +441,12 @@ footer { font-size: .8rem; color: var(--muted); }
       const h = (counts[i] / max) * (H - mt - mb), x = ml + i * step + (step - bw) / 2, y = H - mb - h;
       svg.append(mk('rect', { class: 'bar' + (m === selMonth ? ' sel' : m === thisMonth ? ' hot' : ''), x, y, width: bw, height: h, rx: 3 }));
       const v = mk('text', { class: 'val', x: x + bw / 2, y: y - 6, 'text-anchor': 'middle' }); v.textContent = counts[i]; svg.append(v);
-      if (i % every === 0) { const [yy, mm] = m.split('-'); const t = mk('text', { x: x + bw / 2, y: H - mb + 18, 'text-anchor': 'middle' }); t.textContent = `${MON[+mm - 1]}${W < 560 ? '' : ' ' + yy.slice(2)}`; svg.append(t); }
+      if (i % every === 0) { const [yy, mm] = m.split('-'); const t = mk('text', { x: x + bw / 2, y: H - mb + 18, 'text-anchor': 'middle' }); t.textContent = `${MON[+mm - 1]}${W < 560 && i > 0 && mm !== '01' ? '' : ' ' + yy.slice(2)}`; svg.append(t); }
       const hit = mk('rect', { class: 'hit', x: ml + i * step, y: mt, width: step, height: H - mt - mb, fill: 'transparent' });
       const show = (ev) => {
-        const list = live.filter((c) => c.deadline.startsWith(m));
+        const list = rows.filter((c) => c.deadline.startsWith(m));
         tip.replaceChildren(el('b', null, `${MON[+m.slice(5) - 1]} ${m.slice(0, 4)}: ${list.length} call${list.length === 1 ? '' : 's'}`));
-        const ul = el('ul'); list.slice(0, 8).forEach((c) => ul.append(el('li', null, `${shortFunder(c.funder)}: ${c.call}`)));
+        const ul = el('ul'); list.slice(0, 8).forEach((c) => ul.append(el('li', null, `${label(c)}: ${c.call}`)));
         if (list.length > 8) ul.append(el('li', null, `and ${list.length - 8} more`));
         tip.append(ul); tip.hidden = false;
         const r = chart.getBoundingClientRect(); const px = (ev.clientX || r.left + 12 + x) - r.left;
@@ -445,18 +458,23 @@ footer { font-size: .8rem; color: var(--muted); }
         selMonth = selMonth === m ? '' : m;
         if (selMonth) {
           const [yy, mm] = m.split('-').map(Number);
-          $('#c-from').value = `${m}-01`;
-          $('#c-to').value = new Date(Date.UTC(yy, mm, 0)).toISOString().slice(0, 10);
-        } else { $('#c-from').value = ''; $('#c-to').value = ''; }
-        $('#c-within').value = '';
-        renderCalls(); drawChart();
-        $('#calls').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+          $(from).value = `${m}-01`;
+          $(to).value = new Date(Date.UTC(yy, mm, 0)).toISOString().slice(0, 10);
+        } else { $(from).value = ''; $(to).value = ''; }
+        $(within).value = '';
+        render(); const keep = selMonth; drawChart(); selMonth = keep;
+        $(target).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       });
       svg.append(hit);
     });
     chart.append(svg, tip);
-  };
-  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(drawChart, 150); });
+    };
+    let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(drawChart, 150); });
+    return { draw: drawChart, clear: () => { selMonth = ''; drawChart(); } };
+  }
+  const seChart = monthChart({ chart: $('#chart'), rows: live, label: (c) => shortFunder(c.funder),
+    from: '#c-from', to: '#c-to', within: '#c-within', render: () => renderCalls(), target: '#calls' });
+  const drawChart = seChart.draw;
 
   // ---- All calls ----
   fillSelect($('#c-funder'), [...new Set(live.map((c) => shortFunder(c.funder)))].sort((a, b) => a.localeCompare(b, 'sv')));
@@ -501,10 +519,10 @@ footer { font-size: .8rem; color: var(--muted); }
     th.setAttribute('aria-sort', sortDir === 1 ? 'ascending' : 'descending');
     renderCalls();
   }));
-  onAll(['#c-q', '#c-funder', '#c-status', '#c-lead', '#c-within', '#c-from', '#c-to'], () => { selMonth = ''; renderCalls(); drawChart(); });
+  onAll(['#c-q', '#c-funder', '#c-status', '#c-lead', '#c-within', '#c-from', '#c-to'], () => { renderCalls(); seChart.clear(); });
   $('#c-reset').addEventListener('click', () => {
     ['#c-q', '#c-funder', '#c-status', '#c-lead', '#c-within', '#c-from', '#c-to'].forEach((id) => { $(id).value = ''; });
-    selMonth = ''; renderCalls(); drawChart();
+    renderCalls(); seChart.clear();
   });
 
   // ---- Latest check of funder pages ----
@@ -710,8 +728,10 @@ footer { font-size: .8rem; color: var(--muted); }
     th.setAttribute('aria-sort', uSortDir === 1 ? 'ascending' : 'descending');
     renderEU();
   }));
-  onAll(U_IDS, renderEU);
-  $('#u-reset').addEventListener('click', () => { U_IDS.forEach((id) => { $(id).value = ''; }); renderEU(); });
+  const euChart = monthChart({ chart: $('#u-chart'), rows: uLive, label: (c) => euProg(c.funder),
+    from: '#u-from', to: '#u-to', within: '#u-within', render: () => renderEU(), target: '#u-calls' });
+  onAll(U_IDS, () => { renderEU(); euChart.clear(); });
+  $('#u-reset').addEventListener('click', () => { U_IDS.forEach((id) => { $(id).value = ''; }); renderEU(); euChart.clear(); });
   renderEU();
 
   // ---- Everything open and upcoming on the EU portal ----
@@ -780,7 +800,7 @@ footer { font-size: .8rem; color: var(--muted); }
   const show = (k, push) => {
     for (const t of ['se', 'eu']) { tabs[t].setAttribute('aria-selected', String(t === k)); tabs[t].tabIndex = t === k ? 0 : -1; panels[t].hidden = t !== k; }
     if (push) history.replaceState(null, '', k === 'eu' ? '#eu' : '#sweden');
-    if (k === 'se') drawChart();
+    if (k === 'se') drawChart(); else euChart.draw();
   };
   tabs.se.addEventListener('click', () => show('se', true));
   tabs.eu.addEventListener('click', () => show('eu', true));
