@@ -418,7 +418,7 @@ footer { font-size: .8rem; color: var(--muted); }
   const lede = $('#lede'); lede.replaceChildren();
   if (live.length) lede.append(el('b', null, String(soon.length)), ` call${soon.length === 1 ? '' : 's'} close in the next 14 days. The next deadline is `, el('b', null, live[0].call), ' on ', el('b', null, fmtDate(live[0].deadline)), '.');
   else lede.textContent = 'No calls with a future deadline in the list.';
-  $('#stamp').textContent = `List last updated ${D.updated}. Days left are counted from today.`;
+  $('#stamp').textContent = `List last changed ${D.updated}. The funder pages are checked every morning; the list only changes when a call is new or different. Days left are counted from today.`;
 
   // ---- Deadlines-by-month chart (click a bar to filter a table). Used by both tabs. ----
   const thisMonth = todayIso.slice(0, 7);
@@ -698,7 +698,7 @@ footer { font-size: .8rem; color: var(--muted); }
     const ul = $('#u-lede'); ul.replaceChildren();
     if (uLive.length) ul.append(el('b', null, String(uSoon.length)), ` EU call${uSoon.length === 1 ? '' : 's'} close in the next 14 days. The next deadline is `, el('b', null, uLive[0].call), ' on ', el('b', null, fmtDate(uLive[0].deadline)), '.');
     else ul.textContent = 'No EU calls with a future deadline in the list.';
-    $('#u-stamp').textContent = `EU list last updated ${E.updated}. Days left are counted from today.`;
+    $('#u-stamp').textContent = `EU list last changed ${E.updated}. The sources are checked every morning; the list only changes when a call is new or different. Days left are counted from today.`;
     fillSelect($('#u-prog'), [...new Set(uLive.map((c) => euProg(c.funder)))].sort((a, b) => a.localeCompare(b, 'sv')));
     // EU change log
     const uLog = E.changes.slice().reverse();
